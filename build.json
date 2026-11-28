@@ -1,0 +1,7 @@
+{ "name": "Dense Traffic LS", "version": "1.0.0",
+  "assemblies": [ { "name": "TraficDense", "target": "library", "sources": ["src/*.cs"],
+                    "refs": ["ScriptHookVDotNet3.dll"] } ],
+  "tests": [ { "name": "TrafficTests", "sources": ["src/TrafficRules.cs", "tests/TrafficTests.cs"] } ],
+  "script_types": [ { "assembly": "TraficDense", "type": "TraficDense.TraficDenseScript" } ],
+  "package": { "scripts/TraficDense.dll": "build/TraficDense.dll", "scripts/TraficDense.ini": "TraficDense.ini" },
+  "runtime_files": ["scripts/TraficDense.log"] }

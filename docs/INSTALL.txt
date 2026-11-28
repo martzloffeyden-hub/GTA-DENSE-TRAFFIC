@@ -1,0 +1,24 @@
+Dense Traffic LS 1.0.0 - install
+
+Real extra cars beyond the engine traffic cap, following clock, district and rain.
+
+REQUIREMENTS (GTA V Legacy, story mode)
+  - ScriptHookV matching your game build
+  - ScriptHookVDotNet 3 3.7.0 nightly (built against nightly.188)
+  - Reality Engine V any (optional, owns the density natives; its clock curve is copied here) (optional)
+
+INSTALL
+  1. Right-click the zip > Properties > Unblock, then extract it.
+  2. Copy the "scripts" folder into your GTA V folder (next to GTA5.exe). It adds:
+     scripts/TraficDense.dll
+     scripts/TraficDense.ini
+  3. Start story mode.
+
+CONTROLS
+  (none: the mod starts on its own)
+
+UNINSTALL
+  Delete the files above (plus the .log / state files the mod created next to them).
+
+Never use script mods in GTA Online.
+Docs, source and bug reports: https://github.com/martzloffeyden-hub/GTA-DENSE-TRAFFIC

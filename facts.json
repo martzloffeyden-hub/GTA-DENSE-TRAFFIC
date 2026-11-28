@@ -1,0 +1,87 @@
+{
+  "name": "Dense Traffic LS",
+  "repo": "GTA-DENSE-TRAFFIC",
+  "assembly": "TraficDense",
+  "category": "city",
+  "tagline": "Real extra cars beyond the engine traffic cap, following clock, district and rain.",
+  "summary": "The streets of Los Angeles carry more traffic than the engine normally allows: rush hour fills the avenues, 3 a.m. is nearly empty, freeways stay busy and trucks own them at night. The extra cars are real ambient traffic that other mods treat like any car.",
+  "highlights": [
+    "Adds real moving cars beyond the engine cap, placed out of sight on road nodes and already rolling",
+    "Amount follows the Reality Engine V weekday/weekend clock curve, the district type and rain",
+    "Cars are released with MarkAsNoLongerNeeded at 95 m so other mods see ordinary ambient traffic",
+    "Copies models the game already streams; adds delivery vans on weekdays and trucks on night freeways",
+    "Backs off smoothly with frame rate (14-24 fps by default) for integrated graphics",
+    "Pauses for storms, cutscenes, missions, interiors, aircraft and boats; never calls density natives"
+  ],
+  "how_it_works": "Every 700 ms at most, the script counts moving traffic with a living NPC driver within 160 m and computes a target from a clock curve (same keypoints as Reality Engine V), a zone factor, a freeway/highway floor, rain and an FPS factor. If the target exceeds the count, and fewer than MaxPending placed cars are still on their way, it places one car: a node found with GET_NTH_CLOSEST_VEHICLE_NODE_WITH_HEADING 110-235 m away (ahead of the player when moving), shifted to the right-hand lane, hidden or fading in beyond 175 m, with a driver, optional passenger, TASK_VEHICLE_DRIVE_WANDER and an initial forward speed near the road limit. Placed cars stay persistent until they come within 95 m (released with MarkAsNoLongerNeeded), or are deleted if they stay hidden beyond 300 m or older than 50 s. The pure rules live in TrafficRules and are unit tested.",
+  "controls": [],
+  "requirements": [
+    { "name": "ScriptHookVDotNet 3", "version": "3.7.0 nightly (built against nightly.188)", "required": true },
+    { "name": "Reality Engine V", "version": "any (optional, owns the density natives; its clock curve is copied here)", "required": false }
+  ],
+  "config": [
+    { "section": "General", "key": "Enabled", "default": "true", "description": "Master switch." },
+    { "section": "General", "key": "Notifications", "default": "true", "description": "Show a ticker notification when the mod starts." },
+    { "section": "General", "key": "PauseDuringMissions", "default": "true", "description": "Pause while a Rockstar mission is active." },
+    { "section": "Density", "key": "VehiclesAtPeak", "default": "40", "description": "Moving vehicles wanted around the player at peak (downtown, rush hour, fair weather); 0 adds nothing; clamped 0-120." },
+    { "section": "Density", "key": "CountRadiusMeters", "default": "160.0", "description": "Radius in which existing moving traffic is counted (60-300)." },
+    { "section": "Density", "key": "MaxPending", "default": "8", "description": "Most placed cars kept by the mod at once while they travel toward the player (1-30)." },
+    { "section": "Density", "key": "SpawnIntervalMs", "default": "700", "description": "Minimum milliseconds between two placements (200-10000)." },
+    { "section": "Density", "key": "Passengers", "default": "true", "description": "Add passengers with odds that depend on the hour and weekend." },
+    { "section": "Spawn", "key": "MinHiddenMeters", "default": "110.0", "description": "Closest distance for a car placed out of the field of view (60-300)." },
+    { "section": "Spawn", "key": "MinVisibleMeters", "default": "175.0", "description": "Closest distance for a car placed in view; it fades in." },
+    { "section": "Spawn", "key": "MaxMeters", "default": "235.0", "description": "Farthest placement distance (kept at least 20 m above MinHiddenMeters)." },
+    { "section": "Spawn", "key": "ReleaseMeters", "default": "95.0", "description": "Under this distance a car is handed to the game as normal traffic (20 m up to MinHiddenMeters - 5)." },
+    { "section": "Spawn", "key": "RemoveMeters", "default": "300.0", "description": "A car that never came near is deleted beyond this distance, out of sight only (at least MaxMeters + 30)." },
+    { "section": "Spawn", "key": "MaxAgeSeconds", "default": "50", "description": "Age after which an unreleased car is released if on screen, deleted otherwise (10-300)." },
+    { "section": "Performance", "key": "MinFps", "default": "14.0", "description": "At or below this frame rate nothing is added." },
+    { "section": "Performance", "key": "FullFps", "default": "24.0", "description": "At or above this frame rate the full target traffic is used." }
+  ],
+  "bus": {
+    "publishes": [],
+    "reads": [
+      { "key": "LS_POPULATION_OVERRIDE", "from": "Extreme Weather", "meaning": "True while the population is emptied (storm): the mod pauses and releases all its cars." },
+      { "key": "LivingInteriors.Inside", "from": "Living Interiors", "meaning": "True while the player is inside an interior: the mod pauses." }
+    ]
+  },
+  "tests": {
+    "count": 45,
+    "bench": "tests/TrafficTests.cs",
+    "what": "Pure rules without the game: clock curve and wrap-around, road classes and limits, zone grouping, FPS back-off, wanted count and spawn cap, vehicle kind and passenger odds, start speeds, weighted model choice, distance and lane geometry, and the keep/release/remove decision."
+  },
+  "stats": { "cs_lines": 687, "source_files": 3 },
+  "status": {
+    "level": "loaded",
+    "evidence": "TraficDense.log in the game scripts folder has 42 lines, all dated 2026-11-16, 4 INIT sessions, no error lines. STATS lines show a session reaching placed=588 released=239 removed=349 with counted rising to 16-50, and pauses for missions. One day only, and the log cannot show whether the engine culls released cars. The DLL is currently in the disabled-scripts folder."
+  },
+  "compat": { "legacy": "supported", "enhanced_compile": "fails: GTA.Vehicle.Create", "enhanced_runtime": "untested" },
+  "player_safety": "",
+  "limitations": [
+    "Only one day of gameplay logs; no measurement yet of how long released cars survive engine culling.",
+    "Lane placement uses a fixed 2.6 m right-hand offset, so narrow or one-way roads can be slightly off lane.",
+    "Road class comes from English street names and zone grouping is a hand-made list; unlisted zones count as wild.",
+    "Per-step nearby-vehicle and road-node queries cost CPU on weak machines; the FPS back-off is the safeguard.",
+    "Does not compile against SHVDN Enhanced because Vehicle.Create is missing there."
+  ],
+  "roadmap": [
+    "Measure how many released cars the engine culls, using the STATS counters over longer sessions.",
+    "Port vehicle creation to the SHVDN Enhanced API.",
+    "Smarter lane detection from node lane count and direction instead of a fixed offset."
+  ],
+  "history": [
+    { "date": "2026-11-16", "event": "Version 1.0 built (45 tests, zero warnings) and played for several sessions; tuned for an integrated-graphics laptop." },
+    { "date": "2026-11-28", "event": "Prepared for public release: English translation, build scripts, documentation." }
+  ],
+  "human_contributions": [
+    "The project owner set the goal of more traffic than the engine cap allows at the real rhythm of Los Angeles, after raising the in-game density slider to its maximum.",
+    "The owner required that the extra cars be handed back to the game so other mods (Human Traffic AI, RealCrash, Road Law LS, Breakdown LS) treat them as ordinary traffic.",
+    "The owner required the mod never to touch the density natives, which Reality Engine V owns, and to reuse its clock curve.",
+    "Frame-rate back-off and small caps (pending cars, one spawn per 700 ms) come from the owner playing on a laptop with integrated graphics."
+  ],
+  "source_matched": "TraficDense.dll in the working project (SHA-256 9D0576D4...A4305) is byte-identical to the one in the disabled scripts folder of the game profiles; it is not in the live scripts folder. The source in src/ is the only copy and produced that DLL (BUILD_REPORT shows the same hash).",
+  "excluded": [
+    "TraficDense.dll and TrafficTests.exe (binaries, rebuilt by scripts/build.ps1)",
+    "INSTALL.ps1, ROLLBACK.ps1, BUILD_AND_TEST.ps1, BUILD_REPORT.txt (hard-coded local paths; replaced by scripts/*.ps1)",
+    "TraficDense.log (runtime log)"
+  ]
+}
