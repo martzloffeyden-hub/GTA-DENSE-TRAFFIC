@@ -16,7 +16,7 @@
 
 ---
 
-**Dense Traffic LS** · The streets of Los Angeles carry more traffic than the engine normally allows: rush hour fills the avenues, 3 a.m. is nearly empty, freeways stay busy and trucks own them at night. The extra cars are real ambient traffic that other mods treat like any car.
+**Dense Traffic LS** · The streets of Los Santos carry more traffic than the engine normally allows: rush hour fills the avenues, 3 a.m. is nearly empty, freeways stay busy and trucks own them at night. The extra cars are real ambient traffic that other mods treat like any car.
 
 ## Highlights
 

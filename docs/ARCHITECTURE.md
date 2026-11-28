@@ -3,7 +3,7 @@
 ## The problem
 
 GTA V caps ambient traffic inside the engine. The in-game density slider is already at its maximum on the
-project owner's setup, and even then the streets of Los Angeles feel emptier than real ones, especially at rush
+project owner's setup, and even then the streets of Los Santos feel emptier than real Los Angeles, especially at rush
 hour. Other mods in this project (Human Traffic AI, RealCrash, Road Law LS, Breakdown LS) only act on cars the
 game population owns, so "more traffic" has to be real ambient cars, not props that other mods ignore.
 
